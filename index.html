@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine?</title>
+    <style>
+        :root {
+            --primary-pink: #ff4d6d;
+            --dark-pink: #c9184a;
+            --soft-pink: #ffb3c1;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #fff0f3;
+            overflow: hidden;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            height: 100vh; text-align: center;
+        }
+
+        /* Vinyl Disc Styling */
+        .music-player-container {
+            position: fixed; bottom: 30px; left: 30px;
+            display: flex; align-items: center; gap: 15px; z-index: 1000;
+        }
+        .vinyl-disc {
+            width: 60px; height: 60px; background: #222;
+            border-radius: 50%; border: 4px solid #444;
+            position: relative; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            display: flex; justify-content: center; align-items: center;
+        }
+        .vinyl-disc::after {
+            content: ''; width: 15px; height: 15px;
+            background: var(--soft-pink); border-radius: 50%; border: 2px solid #222;
+        }
+        .spinning { animation: rotateDisc 3s linear infinite; }
+        @keyframes rotateDisc { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .music-text {
+            color: var(--dark-pink); font-weight: bold; font-size: 0.8rem;
+            background: white; padding: 5px 12px; border-radius: 20px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            position: fixed; top: 20px; width: 80%; max-width: 400px;
+            background: #eee; border-radius: 20px; padding: 3px; z-index: 100;
+        }
+        .progress-bar { width: 99%; height: 18px; background: linear-gradient(90deg, var(--soft-pink), var(--primary-pink)); border-radius: 20px; }
+        .progress-text { font-size: 0.85rem; color: var(--dark-pink); font-weight: bold; margin-top: 6px; }
+
+        /* Hearts BG */
+        .bg-hearts { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        .heart { position: absolute; color: var(--soft-pink); animation: float 6s linear infinite; opacity: 0.6; }
+        @keyframes float { 0% { transform: translateY(110vh); } 100% { transform: translateY(-10vh); } }
+
+        /* Card */
+        .card {
+            background: rgba(255, 255, 255, 0.95); padding: 2.5rem;
+            border-radius: 30px; box-shadow: 0 15px 35px rgba(255, 77, 109, 0.2);
+            max-width: 90%; width: 420px; z-index: 10;
+        }
+        h1 { color: var(--dark-pink); font-size: 1.6rem; margin-bottom: 2rem; }
+        
+        .btn-container { display: flex; justify-content: center; gap: 30px; min-height: 80px; align-items: center; }
+        button { padding: 12px 35px; font-size: 1.1rem; font-weight: bold; border: none; border-radius: 50px; cursor: pointer; }
+        
+        #yesBtn { background-color: var(--primary-pink); color: white; z-index: 20; transition: 0.2s; }
+        #yesBtn:hover { transform: scale(1.1); }
+        
+        #noBtn { 
+            background-color: #f8f9fa; color: #6c757d; border: 2px solid #dee2e6; 
+            transition: 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        #hintMsg {
+            position: fixed; background: #333; color: white;
+            padding: 8px 15px; border-radius: 10px; font-size: 0.9rem;
+            opacity: 0; pointer-events: none; z-index: 1000;
+        }
+
+        .gif-container img { width: 100%; border-radius: 15px; margin-bottom: 1rem; }
+        .countdown-timer { font-size: 1.5rem; color: var(--dark-pink); font-weight: bold; margin: 15px 0; }
+        .hidden { display: none; }
+        #youtube-player { position: absolute; top: -100px; width: 1px; height: 1px; opacity: 0; }
+    </style>
+</head>
+<body onclick="startFirstSong()">
+
+    <div id="youtube-player"></div>
+
+    <div class="music-player-container">
+        <div class="vinyl-disc" id="disc" onclick="startFirstSong()"></div>
+        <div class="music-text" id="musicLabel">Press disc to play music</div>
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-bar"></div>
+        <div class="progress-text">The Valentine's Date is On Babe</div>
+    </div>
+
+    <div class="bg-hearts" id="heartBg"></div>
+    <div id="hintMsg">mehh this is not what you need 😄</div>
+
+    <div class="card">
+        <div id="questionArea">
+            <h1 id="mainTitle">Will you be my Valentine?</h1>
+            <div class="btn-container">
+                <button id="yesBtn">YES</button>
+                <button id="noBtn">NO</button>
+            </div>
+        </div>
+
+        <div id="successArea" class="hidden">
+            <div class="gif-container">
+                <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExbTIwM2VneDczdG96NjhuemlnOGhyN2tzeDNsbnV5ZjUzdWY3dncwdiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/wvYNSqBAMDVx8CEYkt/giphy.gif">
+            </div>
+            <div id="timer" class="countdown-timer">00:00:00:00</div>
+            <div style="color: #444;">
+                I will be waiting for you at 20:00 outside of your house.<br>
+                My car can take the two of us to <strong>Granazi Bar</strong>!<br>
+                <strong>Dress with a red dress...</strong>
+                <p style="font-style: italic; color: #888; font-size: 0.9rem;">even though you are a hottie with anything ;)</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var player;
+        var musicStarted = false;
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(tag);
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-player', {
+                videoId: 'KbEnee0OtlU', 
+                playerVars: { 'autoplay': 0, 'controls': 0 },
+                events: { 'onReady': () => console.log("Player Ready") }
+            });
+        }
+
+        function startFirstSong() {
+            if (!musicStarted && player && player.playVideo) {
+                player.playVideo();
+                document.getElementById('disc').classList.add('spinning');
+                document.getElementById('musicLabel').innerText = "Now Playing...";
+                musicStarted = true;
+            }
+        }
+
+        // YES Action
+        document.getElementById('yesBtn').addEventListener('click', () => {
+            document.getElementById('questionArea').classList.add('hidden');
+            document.getElementById('successArea').classList.remove('hidden');
+            
+            // Switch to Aspirini
+            player.loadVideoById('9OTkVc5J-Z4'); 
+            player.playVideo();
+            document.getElementById('disc').classList.add('spinning');
+            document.getElementById('musicLabel').innerText = "Ασπιρίνη ❤️";
+
+            setInterval(updateTimer, 1000);
+            updateTimer();
+        });
+
+        // NO Button Escape
+        const noBtn = document.getElementById('noBtn');
+        const hintMsg = document.getElementById('hintMsg');
+
+        function teleportNo(e) {
+            noBtn.style.position = 'fixed';
+            const maxX = window.innerWidth - noBtn.offsetWidth - 50;
+            const maxY = window.innerHeight - noBtn.offsetHeight - 50;
+            noBtn.style.left = Math.max(50, Math.random() * maxX) + 'px';
+            noBtn.style.top = Math.max(50, Math.random() * maxY) + 'px';
+
+            const clientX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
+            hintMsg.style.left = (clientX + 10) + 'px';
+            hintMsg.style.top = (clientY - 40) + 'px';
+            hintMsg.style.opacity = '1';
+            setTimeout(() => hintMsg.style.opacity = '0', 800);
+        }
+
+        noBtn.addEventListener('mouseover', teleportNo);
+        noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); teleportNo(e); });
+
+        function updateTimer() {
+            const target = new Date();
+            target.setHours(20, 0, 0, 0);
+            if (new Date() > target) target.setDate(target.getDate() + 1);
+            const diff = target - new Date();
+            const h = Math.floor((diff / 3600000) % 24);
+            const m = Math.floor((diff / 60000) % 60);
+            const s = Math.floor((diff / 1000) % 60);
+            document.getElementById('timer').innerText = `${h}h : ${m}m : ${s}s`;
+        }
+
+        setInterval(() => {
+            const h = document.createElement('div');
+            h.className = 'heart'; h.innerHTML = '❤️';
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            document.getElementById('heartBg').appendChild(h);
+            setTimeout(() => h.remove(), 6000);
+        }, 400);
+
+        const name = new URLSearchParams(window.location.search).get('name');
+        if (name) document.getElementById('mainTitle').innerText = `${name}, will you be my Valentine?`;
+    </script>
+</body>
+</html>
